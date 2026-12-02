@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { err, ok, type Result } from "@/lib/result";
 
 export type SecretDenial = {
-  status: 401 | 404;
+  status: 401 | 404 | 503;
   error: string;
 };
 

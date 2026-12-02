@@ -104,7 +104,7 @@ The app hosts a **remote MCP server** (Streamable HTTP) so agents can talk to co
 |--|--|
 | **Endpoint** | `https://camp-swart.vercel.app/api/mcp` (or `http://localhost:3000/api/mcp`) |
 | **Transport** | Streamable HTTP (MCP 2025 + 2026-era clients) |
-| **Auth** | None locally. If `MCP_AUTH_SECRET` is set, send `Authorization: Bearer <secret>`. |
+| **Auth** | Open in local dev. In production, set `MCP_AUTH_SECRET` and send `Authorization: Bearer <secret>`, or set `MCP_PUBLIC_READONLY=true` to opt into unauthenticated access. Without either, `/api/mcp` returns **503**. |
 
 ### Tools
 
@@ -223,7 +223,8 @@ Deploy on [Vercel](https://vercel.com/new) or any host that supports Next.js 16.
 
 Operator routes:
 - `GET`/`POST /api/deployments` stay **404** until `DEPLOYMENTS_API_SECRET` is set. Then send `Authorization: Bearer <secret>`. Also requires `VERCEL_TOKEN` + `VERCEL_PROJECT_ID`.
-- `/api/mcp` stays open locally. Set `MCP_AUTH_SECRET` in production and send the same Bearer header from MCP clients.
+- `/api/mcp` stays open locally. In production, set `MCP_AUTH_SECRET` before merge (or `MCP_PUBLIC_READONLY=true` if you intentionally want public read-only MCP). Send the same Bearer header from MCP clients when the secret is set.
+- Staff room AI (`askStaffRoom`) is rate-limited per IP with an in-memory fallback; set `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` on Vercel for cross-instance limits. Use `STAFF_ROOM_AI_DISABLED=true` to force draft (non-gateway) replies.
 
 Copy `env.example` → `.env.local` for local secrets.
 
