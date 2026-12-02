@@ -10,7 +10,10 @@ import {
   searchStaff,
   staffIdSchema,
 } from "@/lib/camp-staff-mcp";
-import { authorizeBearerEnv } from "@/lib/route-secret";
+import {
+  assertMcpContentLengthWithinLimit,
+  authorizeMcpRoute,
+} from "@/lib/mcp-route-auth";
 
 /**
  * Northern Camp Staff MCP connector.
@@ -175,10 +178,16 @@ const handler = createMcpHandler(
 );
 
 async function mcpRoute(request: Request): Promise<Response> {
-  const gate = authorizeBearerEnv(request.headers, "MCP_AUTH_SECRET", "allow");
+  const gate = authorizeMcpRoute(request.headers);
   if (!gate.ok) {
     return Response.json({ error: gate.error.error }, { status: gate.error.status });
   }
+
+  const size = assertMcpContentLengthWithinLimit(request);
+  if (!size.ok) {
+    return Response.json({ error: size.error.error }, { status: size.error.status });
+  }
+
   return handler(request);
 }
 

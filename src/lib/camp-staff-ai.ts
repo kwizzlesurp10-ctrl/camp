@@ -5,10 +5,15 @@ import {
   buildStaffSystemPrompt,
 } from "@/lib/camp-staff-chat";
 import { shortPersonaLabel } from "@/lib/camp-swarm";
+import {
+  isStaffRoomLiveAiEnabled,
+  parseStaffRoomMaxOutputTokens,
+} from "@/lib/staff-room-ai-policy";
 
 const AI_MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
 
 function isAiConfigured(): boolean {
+  if (!isStaffRoomLiveAiEnabled()) return false;
   return !!(
     process.env.OPENAI_API_KEY ||
     process.env.AI_GATEWAY_API_KEY ||
@@ -29,7 +34,7 @@ export async function generateStaffReply(
       model: AI_MODEL,
       system: buildStaffSystemPrompt(persona),
       prompt: question,
-      maxOutputTokens: 280,
+      maxOutputTokens: parseStaffRoomMaxOutputTokens(),
       temperature: 0.8,
     });
 
